@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Studio des voix · Le Carnet de Marthe</title>
+<meta name="claude:search" content="Studio d'enregistrement en ligne pour les comédiens d'une série animée : chacun choisit sa voix, lit ses répliques une à une avec le contexte et la consigne de jeu, s'enregistre au téléphone, réécoute ses prises puis les envoie en un fichier ZIP de WAV nommés. Ressemble à un pupitre de doublage ou à un prompteur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e8f0ed,#0b1f22);--card:light-dark(#ffffff,#123033);--ink:light-dark(#0f2224,#eaf2ef);--mute:light-dark(#566a67,#9cb4af);--line:light-dark(#cfdcd7,#25464a);--acc:light-dark(#1d6a64,#86d6c9);--rec:#e2412c;--ok:#2e9a68;--warn:#c98318}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:16px 16px 80px}
+h1,h2,.ligne{font-family:Literata,Georgia,serif}
+h1{font-size:clamp(32px,8vw,48px);line-height:1.05;margin:8px 0 6px;font-weight:600}
+h2{font-size:22px;line-height:1.2;margin:28px 0 10px;font-weight:600}
+p{margin:0 0 10px}
+button,a.btn{font:inherit;font-size:16px;min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.plein{background:var(--acc);color:light-dark(#fff,#0b1f22);border-color:transparent;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.mute{color:var(--mute)}
+.petit{font-size:14px}
+.hero{background:var(--acc);color:light-dark(#fff,#0b1f22);margin:-16px -16px 18px;padding:22px 16px 0;overflow:hidden}
+.hero p{max-width:60ch}
+.hero svg{display:block;width:100%;height:auto;margin-top:8px}
+.voix{display:grid;gap:10px}
+.voix button{justify-content:space-between;text-align:left;padding:14px 16px;width:100%}
+.voix b{font-size:18px}
+.voix span{display:block;color:var(--mute);font-size:14px}
+.barre{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.barre .titre{flex:1;font-weight:600}
+.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:8px 0 14px}
+.prog i{display:block;height:100%;background:var(--ok)}
+.carte{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--line)}
+.ctx{font-size:14px;color:var(--mute);border-left:3px solid var(--line);padding-left:10px}
+.ctx b{font-weight:600}
+.num{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:14px 0 4px}
+.num b{font-size:20px}
+.tag{font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--line)}
+.sub{font-weight:500;color:var(--acc)}
+.ligne{font-size:clamp(22px,5.6vw,28px);line-height:1.35;margin:6px 0 14px}
+.coupe{color:var(--mute);font-size:.7em}
+.jeu{font-style:italic}
+.rec{display:flex;flex-direction:column;align-items:center;gap:10px;margin:18px 0 8px}
+.rond{width:104px;height:104px;border-radius:50%;border:6px solid var(--line);background:var(--rec);color:#fff;font-weight:600;font-size:15px;padding:0}
+.rond.attente{background:var(--warn)}
+.rond.parle{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--rec) 25%,transparent)}}
+@media(prefers-reduced-motion:reduce){.rond.parle{animation:none}}
+.etat{font-weight:600;min-height:24px;text-align:center}
+.meter{width:100%;max-width:340px;height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .06s}
+.prises{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
+.prises li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.prises li.gardee{border-color:var(--acc);border-width:2px}
+.prises .info{flex:1 1 160px}
+.badge{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;margin:2px 4px 0 0;color:#fff}
+.b-ok{background:var(--ok)}.b-warn{background:var(--warn)}.b-ko{background:var(--rec)}
+nav.pas{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.liste{display:grid;gap:4px;margin-top:6px}
+.liste button{justify-content:flex-start;text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;gap:10px}
+.liste button.ici{border-color:var(--acc);border-width:2px}
+.pt{width:12px;height:12px;border-radius:50%;flex:none;border:2px solid var(--mute)}
+.pt.fait{background:var(--ok);border-color:var(--ok)}
+.pt.envoye{background:var(--acc);border-color:var(--acc)}
+.liste .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+ol.consignes{padding-left:22px}ol.consignes li{margin-bottom:10px}
+.alerte{border-left:4px solid var(--warn);padding:8px 12px;background:var(--card);border-radius:8px;margin:10px 0}
+.alerte.ko{border-color:var(--rec)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+.ligne-btn{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+label.case{display:flex;gap:10px;align-items:center;min-height:44px}
+label.case input{width:22px;height:22px}
+</style>
+</head>
+<body>
+<main id="app"><h1>Studio des voix</h1><p>Chargement…</p></main>
+<audio id="lecteur" preload="none"></audio>
+<script>
+{
+const D = {"episode": 1, "voix": [{"k": "MARTHE", "label": "Voix 1 · Marthe", "roles": ["MARTHE"]}, {"k": "HERMINE", "label": "Voix 2 · Hermine", "roles": ["HERMINE"]}, {"k": "HEBERT", "label": "Voix 3 · Georges Hébert", "roles": ["HÉBERT"]}, {"k": "HOMMES", "label": "Voix 4 · les hommes", "roles": ["CRIEUR", "ARTILLEUR 1", "ARTILLEUR 2", "MARINS", "PRÊTRES", "FOULE"]}, {"k": "FEMMES", "label": "Voix 5 · les femmes", "roles": ["L'AMIE", "FEMMES", "FOULE"]}], "roles": {"MARTHE": {"qui": "Marthe Oulié, 23 ans, étudiante en archéologie, narratrice", "jeu": "Vive, drôle, bavarde, curieuse de tout. Elle raconte à quelqu'un qu'elle aime bien. Sa faille : cette histoire la touche plus qu'elle ne veut l'avouer, et parfois elle s'arrête. Ce qu'elle dit est de la fiction."}, "HERMINE": {"qui": "Hermine « Miette » de Saussure, 23 ans, Genevoise", "jeu": "Capitaine de la Perlette, elle navigue depuis l'enfance. Peu de mots, sceptique, pince-sans-rire : elle taquine Marthe sur Hébert et pose les questions du spectateur. Sa tendresse passe par les gestes : c'est elle qui tient la barre quand Marthe flanche."}, "HÉBERT": {"qui": "Georges Hébert, la voix de ses notes", "jeu": "Homme mûr, voix posée, précise, retenue. Il ne joue pas l'émotion : il la contient. Lit ses propres mots (témoignage publié en 1953)."}, "L'AMIE": {"qui": "Une amie de Saint-Pierre, jeune femme", "jeu": "Sourire amer, ton ferme. Une seule réplique, la plus importante de l'épisode."}, "FEMMES": {"qui": "Femmes du marché du Fort", "jeu": "Chuchotements. La comédienne enregistre chaque phrase séparément, avec trois couleurs de voix différentes ; le montage les fait se chevaucher. Possible en créole martiniquais, sous-titré."}, "CRIEUR": {"qui": "Crieur de journaux", "jeu": "Gouailleur, sûr de lui, presque joyeux : l'ironie vient du contraste."}, "ARTILLEUR 1": {"qui": "Camarade de l'artillerie coloniale", "jeu": "Jovial, optimiste, ne croit pas au danger."}, "ARTILLEUR 2": {"qui": "Second camarade", "jeu": "Même comédien que l'artilleur 1 : le distinguer par le jeu, plus grave, plus insistant."}, "FOULE": {"qui": "Foule du débarcadère de Fort-de-France", "jeu": "Clameur qui enfle, de bouche en bouche. Les deux voix d'ensemble (homme et femme) enregistrent chacune trois ou quatre prises ; le montage les superpose."}, "MARINS": {"qui": "Équipage du Rubis", "jeu": "À genoux, crient des prénoms de proches (prénoms au choix, d'époque). Sous la narration."}, "PRÊTRES": {"qui": "Deux prêtres", "jeu": "Prière des morts en latin, murmurée, sous la narration (Requiem aeternam…)."}}, "parts": [{"n": 1, "titre": "Partie 1 · Le dernier bateau", "entrees": [{"id": "1A-01", "role": "MARTHE", "text": "Le 8 mai 1902, à huit heures deux, une ville entière est rayée de la carte. En quelques minutes. Vingt-huit mille morts.", "jeu": "Calme, presque bas. Laisser tomber « Vingt-huit mille morts. » sans appuyer.", "image": "Écran noir, puis la ville au crépuscule qui fume. Texte : 8 MAI 1902 · 8 H 02.", "pieces": [{"f": "1A-01_MARTHE", "v": "MARTHE", "sub": "", "say": "Le 8 mai 1902, à huit heures deux, une ville entière est rayée de la carte. En quelques minutes. Vingt-huit mille morts."}]}, {"id": "1A-02", "role": "MARTHE", "text": "La veille au soir, un jeune officier de marine aurait dû y dormir.", "jeu": "Un sourire triste dans la voix sur « aurait dû ».", "image": "L'officier de dos, à la poupe d'un petit vapeur.", "pieces": [{"f": "1A-02_MARTHE", "v": "MARTHE", "sub": "", "say": "La veille au soir, un jeune officier de marine aurait dû y dormir."}]}, {"id": "1A-03", "role": "HÉBERT", "text": "J'attrape de justesse le dernier bateau.", "jeu": "Sec, factuel, presque essoufflé.", "image": "Sa phrase s'écrit à la main, signée G. Hébert. Corne de brume.", "pieces": [{"f": "1A-03_HEBERT", "v": "HEBERT", "sub": "", "say": "J'attrape de justesse le dernier bateau."}]}, {"id": "1A-04", "role": "MARTHE", "text": "Ce qu'il va vivre le lendemain, dans les ruines, va changer sa vie… et lui faire inventer l'ancêtre du parcours du combattant.", "jeu": "Relance : on accélère, puis on lâche la fin avec un clin d'œil.", "image": "Titre : LE CARNET DE MARTHE · Épisode 1 · Le dernier bateau.", "pieces": [{"f": "1A-04_MARTHE", "v": "MARTHE", "sub": "", "say": "Ce qu'il va vivre le lendemain, dans les ruines, va changer sa vie… et lui faire inventer l'ancêtre du parcours du combattant."}]}, {"id": "1A-05", "role": "MARTHE", "text": "Moi, c'est Marthe. Mer Égée, 1924. Si je suis différente aujourd'hui, c'est grâce à lui.", "jeu": "Chaleureuse, complice.", "image": "Rituel d'ouverture : la Perlette la nuit, la lanterne, le carnet.", "pieces": [{"f": "1A-05_MARTHE", "v": "MARTHE", "sub": "", "say": "Moi, c'est Marthe. Mer Égée, 1924. Si je suis différente aujourd'hui, c'est grâce à lui."}]}, {"id": "1A-06", "role": "HERMINE", "text": "Elle va encore parler d'Hébert toute la nuit.", "jeu": "Depuis la barre, sans se retourner. Pince-sans-rire, affectueuse.", "image": "Hermine à la barre, de profil dans la nuit, un sourire en coin.", "pieces": [{"f": "1A-06_HERMINE", "v": "HERMINE", "sub": "", "say": "Elle va encore parler d'Hébert toute la nuit."}]}, {"id": "1A-07", "role": "MARTHE", "text": "Toute la nuit. Venez.", "jeu": "Amusée. « Venez. » comme une invitation à monter à bord.", "image": "Marthe trempe sa plume. Bruit de plume, la page se tourne et s'anime.", "pieces": [{"f": "1A-07_MARTHE", "v": "MARTHE", "sub": "", "say": "Toute la nuit. Venez."}]}, {"id": "1A-08", "role": "MARTHE", "text": "Saint-Pierre, Martinique. Le 7 mai 1902, au matin. Le volcan gronde. Une cendre fine tombe, et se glisse partout.", "jeu": "Présent de narration, sensoriel : on y est.", "image": "Saint-Pierre au matin, cendre qui tombe, fumée sombre sur le volcan.", "pieces": [{"f": "1A-08_MARTHE", "v": "MARTHE", "sub": "", "say": "Saint-Pierre, Martinique. Le 7 mai 1902, au matin. Le volcan gronde. Une cendre fine tombe, et se glisse partout."}]}, {"id": "1A-09", "role": "CRIEUR", "text": "Les Colonies ! Demandez Les Colonies ! « La montagne Pelée ne présente pas plus de danger pour les habitants de Saint-Pierre que le Vésuve pour les habitants de Naples ! »", "jeu": "Fier de sa une. Le spectateur, lui, sait.", "image": "Un crieur dans la rue, le journal levé. Phrase citée par Hébert comme le mot d'ordre officiel.", "pieces": [{"f": "1A-09_CRIEUR", "v": "HOMMES", "sub": "", "say": "Les Colonies ! Demandez Les Colonies ! « La montagne Pelée ne présente pas plus de danger pour les habitants de Saint-Pierre que le Vésuve pour les habitants de Naples ! »"}]}, {"id": "1A-10", "role": "MARTHE", "text": "Et dimanche, on vote. On raconte que Paris veut garder les électeurs sur place.", "jeu": "Ironie froide sur « on vote ». « On raconte » : c'est une rumeur rapportée par Hébert.", "image": "Affiche électorale qui se décolle sous la cendre.", "pieces": [{"f": "1A-10_MARTHE", "v": "MARTHE", "sub": "", "say": "Et dimanche, on vote. On raconte que Paris veut garder les électeurs sur place."}]}, {"id": "1A-11", "role": "MARTHE", "text": "Hébert a vingt-sept ans. Il est en permission. Il file tout droit au marché du Fort.", "jeu": "Énergie, il marche vite.", "image": "Il traverse la ville vers la grande halle de fer.", "pieces": [{"f": "1A-11_MARTHE", "v": "MARTHE", "sub": "", "say": "Hébert a vingt-sept ans. Il est en permission. Il file tout droit au marché du Fort."}]}, {"id": "1A-12", "role": "HÉBERT", "text": "Il y a là plus d'un millier de femmes. […] Plus de rires […]. C'est presque le silence sous l'immense chapiteau de fer.", "jeu": "Lent. Laisser le silence après « silence ».", "image": "La halle pleine, immobile. Ambiance : la foule se tait peu à peu.", "pieces": [{"f": "1A-12_HEBERT", "v": "HEBERT", "sub": "", "say": "Il y a là plus d'un millier de femmes. […] Plus de rires […]. C'est presque le silence sous l'immense chapiteau de fer."}]}, {"id": "1A-13", "role": "FEMMES", "text": "Un malheur va arriver… / Le volcan bout de plus en plus… / Il va nous tuer tous !", "jeu": "Chuchoté, en chevauchement, la dernière phrase plus fort.", "image": "Visages de dos, foulards madras. Sous-titre : « Il va nous tuer tous ! » (le volcan).", "pieces": [{"f": "1A-13_FEMMES_phrase1_voix1", "v": "FEMMES", "sub": "Phrase 1 sur 3 · couleur 1 : une femme âgée, voix voilée", "say": "Un malheur va arriver…"}, {"f": "1A-13_FEMMES_phrase1_voix2", "v": "FEMMES", "sub": "Phrase 1 sur 3 · couleur 2 : une jeune femme, voix vive", "say": "Un malheur va arriver…"}, {"f": "1A-13_FEMMES_phrase1_voix3", "v": "FEMMES", "sub": "Phrase 1 sur 3 · couleur 3 : une mère inquiète, voix pressée", "say": "Un malheur va arriver…"}, {"f": "1A-13_FEMMES_phrase2_voix1", "v": "FEMMES", "sub": "Phrase 2 sur 3 · couleur 1 : une femme âgée, voix voilée", "say": "Le volcan bout de plus en plus…"}, {"f": "1A-13_FEMMES_phrase2_voix2", "v": "FEMMES", "sub": "Phrase 2 sur 3 · couleur 2 : une jeune femme, voix vive", "say": "Le volcan bout de plus en plus…"}, {"f": "1A-13_FEMMES_phrase2_voix3", "v": "FEMMES", "sub": "Phrase 2 sur 3 · couleur 3 : une mère inquiète, voix pressée", "say": "Le volcan bout de plus en plus…"}, {"f": "1A-13_FEMMES_phrase3_voix1", "v": "FEMMES", "sub": "Phrase 3 sur 3 · couleur 1 : une femme âgée, voix voilée", "say": "Il va nous tuer tous !"}, {"f": "1A-13_FEMMES_phrase3_voix2", "v": "FEMMES", "sub": "Phrase 3 sur 3 · couleur 2 : une jeune femme, voix vive", "say": "Il va nous tuer tous !"}, {"f": "1A-13_FEMMES_phrase3_voix3", "v": "FEMMES", "sub": "Phrase 3 sur 3 · couleur 3 : une mère inquiète, voix pressée", "say": "Il va nous tuer tous !"}]}, {"id": "1A-14", "role": "HERMINE", "text": "Et personne ne les écoute ?", "jeu": "Vraie question, un peu agacée.", "image": "Retour éclair sur la Perlette.", "pieces": [{"f": "1A-14_HERMINE", "v": "HERMINE", "sub": "", "say": "Et personne ne les écoute ?"}]}, {"id": "1A-15", "role": "MARTHE", "text": "Lui, si.", "jeu": "Court. Fière de lui.", "image": "Retour au marché.", "pieces": [{"f": "1A-15_MARTHE", "v": "MARTHE", "sub": "", "say": "Lui, si."}]}, {"id": "1A-16", "role": "MARTHE", "text": "Il croise une amie du dernier carnaval. Il la supplie de partir avec lui, à Fort-de-France.", "jeu": "Pressée, inquiète.", "image": "Une jeune femme, gros plan sur ses mains.", "pieces": [{"f": "1A-16_MARTHE", "v": "MARTHE", "sub": "", "say": "Il croise une amie du dernier carnaval. Il la supplie de partir avec lui, à Fort-de-France."}]}, {"id": "1A-17", "role": "L'AMIE", "text": "Non, je ne pars pas, parce que je veux mourir avec ma maman.", "jeu": "Sourire amer, ton ferme. Ne pas pleurer.", "image": "Elle secoue doucement la tête. Silence, un oiseau s'envole.", "pieces": [{"f": "1A-17_LAMIE", "v": "FEMMES", "sub": "", "say": "Non, je ne pars pas, parce que je veux mourir avec ma maman."}]}, {"id": "1A-18", "role": "MARTHE", "text": "Je fais de l'archéologie. Les villes mortes, c'est ma vie. Celle-là… je n'arrive pas à la regarder comme une ruine.", "jeu": "Voix nue, plus lente. Pas de larmes : un aveu.", "image": "Retour sur la Perlette. Marthe pose sa plume ; Hermine la regarde sans rien dire.", "pieces": [{"f": "1A-18_MARTHE", "v": "MARTHE", "sub": "", "say": "Je fais de l'archéologie. Les villes mortes, c'est ma vie. Celle-là… je n'arrive pas à la regarder comme une ruine."}]}, {"id": "1A-19", "role": "MARTHE", "text": "Les animaux, eux, sont déjà partis. On dit même que le boa du jardin botanique a brisé sa cage.", "jeu": "Elle se reprend et relance : rumeur racontée avec un frisson, presque amusée.", "image": "Des oiseaux filent vers le sud ; une cage vide.", "pieces": [{"f": "1A-19_MARTHE", "v": "MARTHE", "sub": "", "say": "Les animaux, eux, sont déjà partis. On dit même que le boa du jardin botanique a brisé sa cage."}]}, {"id": "1A-20", "role": "MARTHE", "text": "L'après-midi, ses amis artilleurs ont tout arrangé pour qu'il reste à Saint-Pierre avec eux.", "jeu": "Légère, la fête s'annonce.", "image": "Deux officiers d'artillerie à une terrasse.", "pieces": [{"f": "1A-20_MARTHE", "v": "MARTHE", "sub": "", "say": "L'après-midi, ses amis artilleurs ont tout arrangé pour qu'il reste à Saint-Pierre avec eux."}]}, {"id": "1A-21", "role": "ARTILLEUR 1", "text": "Allez, Georges ! Le gouverneur vient s'installer en ville avec sa femme !", "jeu": "Jovial, rassurant.", "image": "Ils trinquent. (Réplique reconstituée d'après le témoignage.)", "pieces": [{"f": "1A-21_ARTILLEUR1", "v": "HOMMES", "sub": "", "say": "Allez, Georges ! Le gouverneur vient s'installer en ville avec sa femme !"}]}, {"id": "1A-22", "role": "ARTILLEUR 2", "text": "Reste avec nous jusqu'à demain !", "jeu": "Insistant, affectueux.", "image": "", "pieces": [{"f": "1A-22_ARTILLEUR2", "v": "HOMMES", "sub": "", "say": "Reste avec nous jusqu'à demain !"}]}, {"id": "1A-23", "role": "MARTHE", "text": "Il essaie de les convaincre du danger. Il n'y arrive pas. Alors il part. Seul.", "jeu": "Ralentir sur « Seul. »", "image": "Il se lève, la chaise vide.", "pieces": [{"f": "1A-23_MARTHE", "v": "MARTHE", "sub": "", "say": "Il essaie de les convaincre du danger. Il n'y arrive pas. Alors il part. Seul."}]}, {"id": "1A-24", "role": "HÉBERT", "text": "J'attrape de justesse le dernier bateau de la journée pour Fort-de-France.", "jeu": "Écho de l'ouverture.", "image": "Il court sur le quai, saute à bord. Corne de brume.", "pieces": [{"f": "1A-24_HEBERT", "v": "HEBERT", "sub": "", "say": "J'attrape de justesse le dernier bateau de la journée pour Fort-de-France."}]}, {"id": "1A-25", "role": "HÉBERT", "text": "Il me semble que je fuis, que j'abandonne des gens en danger.", "jeu": "Très bas, intime.", "image": "Il regarde la ville s'éloigner sous le volcan rougeoyant. La phrase s'écrit à la main.", "pieces": [{"f": "1A-25_HEBERT", "v": "HEBERT", "sub": "", "say": "Il me semble que je fuis, que j'abandonne des gens en danger."}]}, {"id": "1A-26", "role": "HERMINE", "text": "Et toi, tu serais restée ?", "jeu": "Doucement. Pour une fois, ce n'est pas une taquinerie.", "image": "La Perlette, la lanterne entre elles deux.", "pieces": [{"f": "1A-26_HERMINE", "v": "HERMINE", "sub": "", "say": "Et toi, tu serais restée ?"}]}, {"id": "1A-27", "role": "MARTHE", "text": "… Je ne sais pas. C'est pour ça que je raconte.", "jeu": "Un long silence avant. Honnête.", "image": "Marthe referme à moitié le carnet.", "pieces": [{"f": "1A-27_MARTHE", "v": "MARTHE", "sub": "", "say": "… Je ne sais pas. C'est pour ça que je raconte."}]}, {"id": "1A-28", "role": "MARTHE", "text": "Ce sentiment va le poursuivre longtemps.", "jeu": "Doux.", "image": "", "pieces": [{"f": "1A-28_MARTHE", "v": "MARTHE", "sub": "", "say": "Ce sentiment va le poursuivre longtemps."}]}, {"id": "1A-29", "role": "MARTHE", "text": "Le lendemain matin… huit heures deux.", "jeu": "Souffle. Presque rien.", "image": "Noir. Silence total deux secondes, puis le grondement enfle et coupe net. Carte : « À suivre · La ville en feu ».", "pieces": [{"f": "1A-29_MARTHE", "v": "MARTHE", "sub": "", "say": "Le lendemain matin… huit heures deux."}]}]}, {"n": 2, "titre": "Partie 2 · La ville en feu", "entrees": [{"id": "1B-01", "role": "HERMINE", "text": "Tu t'étais arrêtée à huit heures deux.", "jeu": "Elle a attendu la suite toute la journée, sans l'avouer.", "image": "La Perlette au petit jour. Hermine tend le carnet à Marthe.", "pieces": [{"f": "1B-01_HERMINE", "v": "HERMINE", "sub": "", "say": "Tu t'étais arrêtée à huit heures deux."}]}, {"id": "1B-02", "role": "MARTHE", "text": "Je sais.", "jeu": "Une inspiration. Elle y va.", "image": "", "pieces": [{"f": "1B-02_MARTHE", "v": "MARTHE", "sub": "", "say": "Je sais."}]}, {"id": "1B-03", "role": "MARTHE", "text": "8 mai 1902, huit heures deux. Une nuée ardente s'arrache du volcan : un nuage de gaz brûlants, de cendres et de roches, à plusieurs centaines de degrés. Elle dévale la pente… et engloutit la ville.", "jeu": "Tendu, rapide, sans effet. Les faits suffisent.", "image": "La nuée dévale vers la ville. Éclair, l'image tremble.", "pieces": [{"f": "1B-03_MARTHE", "v": "MARTHE", "sub": "", "say": "8 mai 1902, huit heures deux. Une nuée ardente s'arrache du volcan : un nuage de gaz brûlants, de cendres et de roches, à plusieurs centaines de degrés. Elle dévale la pente… et engloutit la ville."}]}, {"id": "1B-04", "role": "HÉBERT", "text": "Asphyxiés, étouffés, écrasés, consumés intérieurement par les gaz, carbonisés par les flammes.", "jeu": "Liste lente, voix blanche.", "image": "Ville engloutie, aucune victime montrée.", "pieces": [{"f": "1B-04_HEBERT", "v": "HEBERT", "sub": "", "say": "Asphyxiés, étouffés, écrasés, consumés intérieurement par les gaz, carbonisés par les flammes."}]}, {"id": "1B-05", "role": "MARTHE", "text": "Environ vingt-huit mille personnes. Dans la ville, on ne connaît que deux survivants. L'un d'eux était enfermé au cachot.", "jeu": "Retenue. Le dernier détail dit à mi-voix.", "image": "Une porte de cachot dans les ruines.", "pieces": [{"f": "1B-05_MARTHE", "v": "MARTHE", "sub": "", "say": "Environ vingt-huit mille personnes. Dans la ville, on ne connaît que deux survivants. L'un d'eux était enfermé au cachot."}]}, {"id": "1B-06", "role": "MARTHE", "text": "À Fort-de-France, un nuage de cendres plonge la ville dans la pénombre, en plein matin. À midi, un petit vapeur rentre au port : le Rubis.", "jeu": "On respire à nouveau, inquiet.", "image": "Fort-de-France gris, le Rubis qui accoste.", "pieces": [{"f": "1B-06_MARTHE", "v": "MARTHE", "sub": "", "say": "À Fort-de-France, un nuage de cendres plonge la ville dans la pénombre, en plein matin. À midi, un petit vapeur rentre au port : le Rubis."}]}, {"id": "1B-07", "role": "FOULE", "text": "Saint-Pierre perdu ! Saint-Pierre en feu !", "jeu": "La clameur passe de bouche en bouche.", "image": "La foule sur le débarcadère ; des femmes s'agenouillent.", "pieces": [{"f": "1B-07_FOULE_homme1", "v": "HOMMES", "sub": "Couche 1 sur 4 : changez de timbre, reculez d'un pas, criez plus ou moins fort", "say": "Saint-Pierre perdu ! Saint-Pierre en feu !"}, {"f": "1B-07_FOULE_homme2", "v": "HOMMES", "sub": "Couche 2 sur 4 : changez de timbre, reculez d'un pas, criez plus ou moins fort", "say": "Saint-Pierre perdu ! Saint-Pierre en feu !"}, {"f": "1B-07_FOULE_homme3", "v": "HOMMES", "sub": "Couche 3 sur 4 : changez de timbre, reculez d'un pas, criez plus ou moins fort", "say": "Saint-Pierre perdu ! Saint-Pierre en feu !"}, {"f": "1B-07_FOULE_homme4", "v": "HOMMES", "sub": "Couche 4 sur 4 : changez de timbre, reculez d'un pas, criez plus ou moins fort", "say": "Saint-Pierre perdu ! Saint-Pierre en feu !"}, {"f": "1B-07_FOULE_femme1", "v": "FEMMES", "sub": "Couche 1 sur 4 : changez de timbre, reculez d'un pas, criez plus ou moins fort", "say": "Saint-Pierre perdu ! Saint-Pierre en feu !"}, {"f": "1B-07_FOULE_femme2", "v": "FEMMES", "sub": "Couche 2 sur 4 : changez de timbre, reculez d'un pas, criez plus ou moins fort", "say": "Saint-Pierre perdu ! Saint-Pierre en feu !"}, {"f": "1B-07_FOULE_femme3", "v": "FEMMES", "sub": "Couche 3 sur 4 : changez de timbre, reculez d'un pas, criez plus ou moins fort", "say": "Saint-Pierre perdu ! Saint-Pierre en feu !"}, {"f": "1B-07_FOULE_femme4", "v": "FEMMES", "sub": "Couche 4 sur 4 : changez de timbre, reculez d'un pas, criez plus ou moins fort", "say": "Saint-Pierre perdu ! Saint-Pierre en feu !"}]}, {"id": "1B-08", "role": "MARTHE", "text": "Hébert court rejoindre son navire, le Suchet. Il est déjà parti sans lui, vers Saint-Pierre. Alors il monte sur le Rubis, avec le procureur Lubin, un lieutenant et vingt-cinq soldats.", "jeu": "Action, rythme rapide.", "image": "Le quai vide, puis le Rubis qui appareille à 14 h.", "pieces": [{"f": "1B-08_MARTHE", "v": "MARTHE", "sub": "", "say": "Hébert court rejoindre son navire, le Suchet. Il est déjà parti sans lui, vers Saint-Pierre. Alors il monte sur le Rubis, avec le procureur Lubin, un lieutenant et vingt-cinq soldats."}]}, {"id": "1B-09", "role": "HÉBERT", "text": "Le patron et l'équipage du Rubis sont fous de douleur, tous ont leur famille à Saint-Pierre.", "jeu": "Retenu.", "image": "Le pont du Rubis, des hommes qui pleurent en manœuvrant.", "pieces": [{"f": "1B-09_HEBERT", "v": "HEBERT", "sub": "", "say": "Le patron et l'équipage du Rubis sont fous de douleur, tous ont leur famille à Saint-Pierre."}]}, {"id": "1B-10", "role": "HÉBERT", "text": "Un immense brasier de trois kilomètres de long et un kilomètre de large.", "jeu": "Comme s'il le voyait encore.", "image": "La baie : voiliers qui brûlent, le brasier, le volcan qui fume.", "pieces": [{"f": "1B-10_HEBERT", "v": "HEBERT", "sub": "", "say": "Un immense brasier de trois kilomètres de long et un kilomètre de large."}]}, {"id": "1B-11", "role": "MARTHE", "text": "Au large, le Suchet repêche déjà des rescapés. Hébert, lui, débarque en canot dans la ville. Ils cherchent des survivants.", "jeu": "Sobre.", "image": "Le youyou entre dans la fumée.", "pieces": [{"f": "1B-11_MARTHE", "v": "MARTHE", "sub": "", "say": "Au large, le Suchet repêche déjà des rescapés. Hébert, lui, débarque en canot dans la ville. Ils cherchent des survivants."}]}, {"id": "1B-12", "role": "MARTHE", "text": "Ils ne trouvent que des corps.", "jeu": "Un temps avant. Très bas.", "image": "Fumée, ruines, rien d'autre.", "pieces": [{"f": "1B-12_MARTHE", "v": "MARTHE", "sub": "", "say": "Ils ne trouvent que des corps."}]}, {"id": "1B-13", "role": "HERMINE", "text": "Marthe. Continue. Je tiens la barre.", "jeu": "Après un silence. Bas, ferme, tendre sans le dire.", "image": "Retour sur la Perlette : Marthe s'est arrêtée. Hermine pose une main sur son épaule, l'autre reste sur la barre.", "pieces": [{"f": "1B-13_HERMINE", "v": "HERMINE", "sub": "", "say": "Marthe. Continue. Je tiens la barre."}]}, {"id": "1B-14", "role": "HÉBERT", "text": "Nous sanglotons et les larmes coulent ; nous sommes les seuls êtres vivants sur ces ruines fumantes.", "jeu": "La seule fois où sa voix se brise un peu.", "image": "Trois hommes près d'une fontaine qui coule encore, place Bertin.", "pieces": [{"f": "1B-14_HEBERT", "v": "HEBERT", "sub": "", "say": "Nous sanglotons et les larmes coulent ; nous sommes les seuls êtres vivants sur ces ruines fumantes."}]}, {"id": "1B-15", "role": "MARINS + PRÊTRES", "text": "(prénoms criés · prière des morts en latin)", "jeu": "Sous la narration, loin.", "image": "Les marins à genoux sur le pont du Rubis.", "pieces": [{"f": "1B-15_MARINS_1", "v": "HOMMES", "sub": "Marin 1 sur 3 : un autre homme, une autre famille. À genoux, à pleine voix, loin du micro", "say": "(Criez deux ou trois prénoms de vos proches, des prénoms de 1902 : Rosette ! Lucien ! Félicité ! Saint-Ange ! Adélaïde !…)"}, {"f": "1B-15_MARINS_2", "v": "HOMMES", "sub": "Marin 2 sur 3 : un autre homme, une autre famille. À genoux, à pleine voix, loin du micro", "say": "(Criez deux ou trois prénoms de vos proches, des prénoms de 1902 : Rosette ! Lucien ! Félicité ! Saint-Ange ! Adélaïde !…)"}, {"f": "1B-15_MARINS_3", "v": "HOMMES", "sub": "Marin 3 sur 3 : un autre homme, une autre famille. À genoux, à pleine voix, loin du micro", "say": "(Criez deux ou trois prénoms de vos proches, des prénoms de 1902 : Rosette ! Lucien ! Félicité ! Saint-Ange ! Adélaïde !…)"}, {"f": "1B-15_PRETRES_1", "v": "HOMMES", "sub": "Prêtre 1 sur 2 : murmuré, régulier, deux fois de suite", "say": "Requiem aeternam dona eis, Domine, et lux perpetua luceat eis."}, {"f": "1B-15_PRETRES_2", "v": "HOMMES", "sub": "Prêtre 2 sur 2 : murmuré, régulier, deux fois de suite", "say": "Requiem aeternam dona eis, Domine, et lux perpetua luceat eis."}]}, {"id": "1B-16", "role": "MARTHE", "text": "Le soir, des alentours, des survivants arrivent par centaines au Carbet. Brûlés. Muets. Certains chantent.", "jeu": "Présent, sensoriel, sans pathos.", "image": "Le Carbet au crépuscule, colonnes de rescapés.", "pieces": [{"f": "1B-16_MARTHE", "v": "MARTHE", "sub": "", "say": "Le soir, des alentours, des survivants arrivent par centaines au Carbet. Brûlés. Muets. Certains chantent."}]}, {"id": "1B-17", "role": "MARTHE", "text": "Des ouvriers noirs des habitations, presque tous brûlés eux-mêmes, portent leurs patrons blessés dans des hamacs, sur des chaises.", "jeu": "", "image": "Des hommes portent des blessés sur des hamacs pendus à un bambou.", "pieces": [{"f": "1B-17_MARTHE", "v": "MARTHE", "sub": "", "say": "Des ouvriers noirs des habitations, presque tous brûlés eux-mêmes, portent leurs patrons blessés dans des hamacs, sur des chaises."}]}, {"id": "1B-18", "role": "HÉBERT", "text": "Ayant déposé leur fardeau humain, certains tombent à bout de forces et meurent sur place.", "jeu": "Le cœur de l'épisode. Lent.", "image": "Un porteur pose son fardeau ; on coupe avant qu'il tombe.", "pieces": [{"f": "1B-18_HEBERT", "v": "HEBERT", "sub": "", "say": "Ayant déposé leur fardeau humain, certains tombent à bout de forces et meurent sur place."}]}, {"id": "1B-19", "role": "MARTHE", "text": "À dix-huit heures, la nuit tombe d'un coup. Le volcan se rallume. C'est la panique.", "jeu": "Accélérer.", "image": "Lueurs rouges sur le volcan, mouvements de foule.", "pieces": [{"f": "1B-19_MARTHE", "v": "MARTHE", "sub": "", "say": "À dix-huit heures, la nuit tombe d'un coup. Le volcan se rallume. C'est la panique."}]}, {"id": "1B-20", "role": "MARTHE", "text": "Trois équipes de douaniers arrivent avec leurs pirogues. Dans la houle, dans le noir, ils font des allers-retours jusqu'aux bateaux.", "jeu": "Admirative.", "image": "Pirogues, lanternes, la houle.", "pieces": [{"f": "1B-20_MARTHE", "v": "MARTHE", "sub": "", "say": "Trois équipes de douaniers arrivent avec leurs pirogues. Dans la houle, dans le noir, ils font des allers-retours jusqu'aux bateaux."}]}, {"id": "1B-21", "role": "HÉBERT", "text": "Ces habiles marins, remarquables d'endurance, parviennent à mener à bien le transport […] de plusieurs centaines de personnes.", "jeu": "De la fierté, enfin.", "image": "Les pirogues reviennent, encore et encore.", "pieces": [{"f": "1B-21_HEBERT", "v": "HEBERT", "sub": "", "say": "Ces habiles marins, remarquables d'endurance, parviennent à mener à bien le transport […] de plusieurs centaines de personnes."}]}, {"id": "1B-22", "role": "MARTHE", "text": "Six à sept cents personnes. La plupart ne tenaient plus debout.", "jeu": "", "image": "Les bateaux de secours s'éloignent ; les projecteurs du Suchet sur le débarcadère.", "pieces": [{"f": "1B-22_MARTHE", "v": "MARTHE", "sub": "", "say": "Six à sept cents personnes. La plupart ne tenaient plus debout."}]}, {"id": "1B-23", "role": "MARTHE", "text": "Cette nuit-là, il a compris. Le courage ne suffit pas. Pour sauver, il faut savoir nager, ramer, porter… et tenir.", "jeu": "Posé, chaque verbe détaché.", "image": "Retour sur la Perlette ; Marthe écrit les quatre verbes. (Interprétation de Marthe.)", "pieces": [{"f": "1B-23_MARTHE", "v": "MARTHE", "sub": "", "say": "Cette nuit-là, il a compris. Le courage ne suffit pas. Pour sauver, il faut savoir nager, ramer, porter… et tenir."}]}, {"id": "1B-24", "role": "HÉBERT", "text": "Refaire des hommes.", "jeu": "Simple, définitif.", "image": "L'expression s'écrit à la main, signée G. Hébert.", "pieces": [{"f": "1B-24_HEBERT", "v": "HEBERT", "sub": "", "say": "Refaire des hommes."}]}, {"id": "1B-25", "role": "MARTHE", "text": "Des hommes… Les femmes, il y viendra. Moi, par exemple.", "jeu": "Un sourire en coin, une pointe de fierté.", "image": "Marthe, manches retroussées, se hisse au mât d'un seul bras. (Vrai : Marthe et Hermine ont été élèves de la Palestra de Deauville, l'école de femmes d'Hébert.)", "pieces": [{"f": "1B-25_MARTHE", "v": "MARTHE", "sub": "", "say": "Des hommes… Les femmes, il y viendra. Moi, par exemple."}]}, {"id": "1B-26", "role": "MARTHE", "text": "Être fort… pour être utile.", "jeu": "Elle l'écrit en le disant.", "image": "La devise s'écrit en grand sur la page du carnet.", "pieces": [{"f": "1B-26_MARTHE", "v": "MARTHE", "sub": "", "say": "Être fort… pour être utile."}]}, {"id": "1B-27", "role": "HERMINE", "text": "Nager, ramer, porter, tenir… c'est notre journée, ça.", "jeu": "Pince-sans-rire, puis elle comprend où Marthe voulait en venir.", "image": "Hermine love un cordage.", "pieces": [{"f": "1B-27_HERMINE", "v": "HERMINE", "sub": "", "say": "Nager, ramer, porter, tenir… c'est notre journée, ça."}]}, {"id": "1B-28", "role": "MARTHE", "text": "Tu vois. C'est grâce à lui.", "jeu": "Triomphe tendre.", "image": "", "pieces": [{"f": "1B-28_MARTHE", "v": "MARTHE", "sub": "", "say": "Tu vois. C'est grâce à lui."}]}, {"id": "1B-29", "role": "HERMINE", "text": "C'est grâce au vent.", "jeu": "Elle ne cède pas. Mais elle sourit.", "image": "Marthe rit. Hermine aussi, à peine.", "pieces": [{"f": "1B-29_HERMINE", "v": "HERMINE", "sub": "", "say": "C'est grâce au vent."}]}, {"id": "1B-30", "role": "HERMINE", "text": "Et sa méthode, il l'a trouvée où ?", "jeu": "Curieuse malgré elle, un peu taquine.", "image": "", "pieces": [{"f": "1B-30_HERMINE", "v": "HERMINE", "sub": "", "say": "Et sa méthode, il l'a trouvée où ?"}]}, {"id": "1B-31", "role": "MARTHE", "text": "Pas dans un gymnase. Justement.", "jeu": "Malicieuse. Fin suspendue.", "image": "Carte : Épisode 2 · Le gymnase sans murs. « Abonne-toi pour la suite du carnet. » Mention : les mots d'Hébert viennent de son témoignage publié en 1953 ; Marthe, Hermine et leurs répliques sont une fiction.", "pieces": [{"f": "1B-31_MARTHE", "v": "MARTHE", "sub": "", "say": "Pas dans un gymnase. Justement."}]}]}]};
+const SR = 48000, $ = s => document.querySelector(s), app = $('#app'), lecteur = $('#lecteur');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const txt = s => esc(s).replace(/\[…\]/g, '<span class="coupe">[…]</span>');
+const LS = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+// ---------- répliques à plat, avec ce qui précède et ce qui suit ----------
+const FLAT = [];
+D.parts.forEach(p => p.entrees.forEach((e, i) => FLAT.push({...e, part: p.n, ptitre: p.titre, prev: p.entrees[i-1], next: p.entrees[i+1]})));
+const piecesDe = k => FLAT.flatMap(e => e.pieces.filter(x => x.v === k).map(x => ({...x, e})));
+const voixDe = k => D.voix.find(v => v.k === k);
+
+// ---------- stockage des prises dans le téléphone (IndexedDB, sinon mémoire) ----------
+let db = null; const memMeta = [], memPcm = new Map(); let META = [];
+const rq = r => new Promise((ok, ko) => { r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+const fini = t => new Promise((ok, ko) => { t.oncomplete = ok; t.onerror = t.onabort = () => ko(t.error); });
+function ouvrir(){ return new Promise(res => { try { const r = indexedDB.open('carnet-marthe-studio', 1);
+  r.onupgradeneeded = () => { r.result.createObjectStore('meta', {keyPath: 'uid', autoIncrement: true}); r.result.createObjectStore('pcm'); };
+  r.onsuccess = () => { db = r.result; res(); }; r.onerror = () => res(); } catch(e){ res(); } }); }
+async function chargerMeta(){ META = db ? await rq(db.transaction('meta').objectStore('meta').getAll()) : memMeta.slice(); }
+async function ajouterPrise(m, pcm){
+  if (!db){ m.uid = memMeta.length ? Math.max(...memMeta.map(x => x.uid)) + 1 : 1; memMeta.push(m); memPcm.set(m.uid, pcm); META.push(m); return; }
+  const t = db.transaction(['meta','pcm'], 'readwrite'); const r = t.objectStore('meta').add(m);
+  r.onsuccess = () => { m.uid = r.result; t.objectStore('pcm').put(pcm.buffer, r.result); };
+  await fini(t); META.push(m);
+}
+async function majMeta(list){ if (!db) return; const t = db.transaction('meta', 'readwrite'); list.forEach(m => t.objectStore('meta').put(m)); await fini(t); }
+async function pcmDe(uid){ if (!db) return memPcm.get(uid); return new Int16Array(await rq(db.transaction('pcm').objectStore('pcm').get(uid))); }
+async function supprimer(uid){
+  META = META.filter(m => m.uid !== uid);
+  if (!db){ const i = memMeta.findIndex(m => m.uid === uid); if (i >= 0) memMeta.splice(i, 1); memPcm.delete(uid); return; }
+  const t = db.transaction(['meta','pcm'], 'readwrite'); t.objectStore('meta').delete(uid); t.objectStore('pcm').delete(uid); await fini(t);
+}
+const prisesDe = f => META.filter(m => m.f === f).sort((a, b) => a.n - b.n);
+
+// ---------- micro ----------
+let ac = null, stream = null, proc = null, src = null, rec = null, crete = 0, micNom = '';
+async function micro(){
+  if (stream && stream.getAudioTracks()[0]?.readyState === 'live'){ if (ac.state !== 'running') await ac.resume(); return; }
+  stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1}});
+  micNom = stream.getAudioTracks()[0].label || '';
+  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state !== 'running') await ac.resume();
+  if (src) src.disconnect(); if (proc) proc.disconnect();
+  src = ac.createMediaStreamSource(stream);
+  proc = ac.createScriptProcessor(4096, 1, 1);
+  proc.onaudioprocess = ev => {
+    const d = ev.inputBuffer.getChannelData(0); let p = 0;
+    for (let i = 0; i < d.length; i++){ const a = d[i] < 0 ? -d[i] : d[i]; if (a > p) p = a; }
+    crete = Math.max(p, crete * 0.8);
+    if (rec) rec.morceaux.push(new Float32Array(d));
+  };
+  const muet = ac.createGain(); muet.gain.value = 0;
+  src.connect(proc); proc.connect(muet); muet.connect(ac.destination);
+}
+function couperMicro(){ if (rec) return; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
+const casque = () => /airpods|bluetooth|headset|casque|écouteur|buds|hands-free|mains libres/i.test(micNom);
+(function vumetre(){
+  const db_ = 20 * Math.log10(Math.max(crete, 1e-5)), pc = Math.max(0, Math.min(100, (db_ + 54) / 54 * 100));
+  document.querySelectorAll('.meter i').forEach(i => { i.style.width = pc + '%'; i.style.background = crete > .97 ? 'var(--rec)' : crete > .6 ? 'var(--warn)' : 'var(--ok)'; });
+  crete *= 0.93; requestAnimationFrame(vumetre);
+})();
+
+async function reechantillonner(y, sr){
+  if (sr === SR) return y;
+  const oc = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, Math.round(y.length * SR / sr), SR);
+  const b = oc.createBuffer(1, y.length, sr); b.getChannelData(0).set(y);
+  const s = oc.createBufferSource(); s.buffer = b; s.connect(oc.destination); s.start();
+  return (await oc.startRendering()).getChannelData(0);
+}
+function analyser(z){
+  let pic = 0; for (let i = 0; i < z.length; i++){ const a = Math.abs(z[i]); if (a > pic) pic = a; }
+  const w = 960, n = Math.floor(z.length / w), env = new Float32Array(n);
+  for (let k = 0; k < n; k++){ let s = 0; for (let i = k*w; i < (k+1)*w; i++) s += z[i]*z[i]; env[k] = Math.sqrt(s / w); }
+  const seuil = Math.max(0.015, pic * 0.08);
+  let a = -1, b = -1; for (let k = 0; k < n; k++) if (env[k] > seuil){ if (a < 0) a = k; b = k; }
+  const avant = a * w / SR, apres = (n - 1 - b) * w / SR;
+  let bruit = null;
+  if (a > 15){ let s = 0, c = 0; for (let k = 0; k < Math.min(25, a - 5); k++){ s += env[k]*env[k]; c++; } bruit = 10 * Math.log10(s / c + 1e-12); }
+  const q = [];
+  if (a < 0 || pic < 0.02) q.push(['ko', 'Rien entendu : vérifiez le micro']);
+  else {
+    if (pic > 0.98) q.push(['ko', 'Saturé : éloignez un peu le téléphone']);
+    else if (pic < 0.1) q.push(['warn', 'Un peu faible : rapprochez-vous']);
+    if (avant < 0.6) q.push(['warn', 'Parlé trop tôt : attendez le vert']);
+    if (apres < 0.4) q.push(['warn', 'Arrêté trop tôt : comptez une seconde']);
+    if (bruit !== null && bruit > -48) q.push(['warn', 'Bruit de fond']);
+  }
+  if (!q.length) q.push(['ok', 'Son propre']);
+  return {pic: +pic.toFixed(3), avant: +avant.toFixed(2), apres: +apres.toFixed(2), bruit: bruit === null ? null : Math.round(bruit), q};
+}
+function versI16(z){ const o = new Int16Array(z.length); for (let i = 0; i < z.length; i++){ const s = Math.max(-1, Math.min(1, z[i])); o[i] = s < 0 ? s * 32768 : s * 32767; } return o; }
+function wav(i16){
+  const b = new ArrayBuffer(44 + i16.length * 2), v = new DataView(b), W = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  W(0, 'RIFF'); v.setUint32(4, 36 + i16.length * 2, true); W(8, 'WAVE'); W(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, SR, true); v.setUint32(28, SR * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); W(36, 'data'); v.setUint32(40, i16.length * 2, true);
+  new Int16Array(b, 44).set(i16); return new Uint8Array(b);
+}
+
+// ---------- zip (sans compression) ----------
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u){ let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zip(fichiers){
+  const enc = new TextEncoder(), morceaux = [], central = [], x = new Date();
+  const heure = (x.getHours() << 11) | (x.getMinutes() << 5) | (x.getSeconds() >> 1), jour = ((x.getFullYear() - 1980) << 9) | ((x.getMonth() + 1) << 5) | x.getDate();
+  let off = 0;
+  for (const f of fichiers){
+    const nm = enc.encode(f.nom), crc = crc32(f.data), n = f.data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, heure, true); h.setUint16(12, jour, true);
+    h.setUint32(14, crc, true); h.setUint32(18, n, true); h.setUint32(22, n, true); h.setUint16(26, nm.length, true);
+    morceaux.push(new Uint8Array(h.buffer), nm, f.data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, heure, true); c.setUint16(14, jour, true);
+    c.setUint32(16, crc, true); c.setUint32(20, n, true); c.setUint32(24, n, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + n;
+  }
+  const taille = central.reduce((a, u) => a + u.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, fichiers.length, true); e.setUint16(10, fichiers.length, true); e.setUint32(12, taille, true); e.setUint32(16, off, true);
+  return new Blob([...morceaux, ...central, new Uint8Array(e.buffer)], {type: 'application/zip'});
+}
+
+// ---------- état de l'écran ----------
+let V = null, LISTE = [], cur = 0, vue = 'accueil', etat = 'repos', aSupprimer = null, lecture = null, verrou = null, envoi = null;
+const fait = x => prisesDe(x.f).length > 0;
+const envoye = x => { const p = prisesDe(x.f); return p.length > 0 && p.every(m => m.envoye); };
+
+function choisir(k){
+  V = voixDe(k); LISTE = piecesDe(k);
+  const i = LISTE.findIndex(x => !fait(x)); cur = i < 0 ? 0 : i;
+  vue = LS.get('consignes-lues-' + k) ? 'pupitre' : 'consignes';
+  if (location.hash !== '#' + k.toLowerCase()) history.replaceState(null, '', '#' + k.toLowerCase());
+  rendre(); window.scrollTo(0, 0);
+}
+
+function rendre(){
+  if (vue === 'accueil') return accueil();
+  if (vue === 'consignes') return consignes();
+  if (vue === 'envoi') return ecranEnvoi();
+  pupitre();
+}
+
+const BATEAU = `<svg viewBox="0 0 400 90" aria-hidden="true"><path d="M0 70 Q50 60 100 70 T200 70 T300 70 T400 70 V90 H0Z" fill="currentColor" opacity=".25"/><path d="M150 66 L250 66 L238 78 L162 78Z" fill="currentColor" opacity=".8"/><path d="M200 10 L200 64 L160 64Z" fill="currentColor" opacity=".55"/><path d="M204 18 L204 64 L240 64Z" fill="currentColor" opacity=".4"/><circle cx="244" cy="56" r="4" fill="#ffd27a"/></svg>`;
+
+function accueil(){
+  app.innerHTML = `<section class="hero"><h1>Studio des voix</h1>
+    <p><b>Le Carnet de Marthe · Épisode 1</b></p>
+    <p>Vous lisez vos répliques une à une, vous vous enregistrez, vous réécoutez, puis vous envoyez tout à Arthur en un seul fichier.</p>${BATEAU}</section>
+    <h2>Qui êtes-vous ?</h2>
+    <div class="voix">${D.voix.map(v => { const l = piecesDe(v.k), n = l.filter(fait).length;
+      return `<button data-voix="${v.k}"><span><b>${esc(v.label)}</b><span>${esc(v.roles.map(r => r === 'HÉBERT' ? 'Georges Hébert' : r[0] + r.slice(1).toLowerCase()).join(', '))}</span></span><span>${n} / ${l.length}</span></button>`; }).join('')}</div>
+    <p class="mute petit" style="margin-top:18px">Vos prises restent sur cet appareil jusqu'à ce que vous les envoyiez. Rien n'est envoyé tout seul.</p>`;
+}
+
+function consignes(){
+  app.innerHTML = `<div class="barre"><button data-go="accueil">Voix</button><span class="titre">${esc(V.label)}</span></div>
+  <h1>Avant de commencer</h1>
+  <ol class="consignes">
+    <li><b>Une pièce calme et mate</b> : une chambre avec rideaux, lit et vêtements absorbe l'écho. Évitez la cuisine et la salle de bains. Fenêtres fermées, frigo et machines éteints.</li>
+    <li><b>Mode avion</b> (ou « Ne pas déranger ») : une notification pendant une prise la gâche.</li>
+    <li><b>Le micro du téléphone, pas celui d'écouteurs</b> : débranchez les écouteurs Bluetooth (AirPods…) pendant l'enregistrement. Le micro du téléphone est en bas, près du port de charge.</li>
+    <li><b>Le téléphone à une main de distance</b> (20 à 25 cm), posé sur une pile de livres ou un pupitre, un peu sur le côté de la bouche pour éviter les souffles sur les « p ». Ne le tenez pas en main : on entend les doigts.</li>
+    <li><b>Une prise par réplique</b> : touchez le bouton rouge, attendez qu'il passe du orange au rouge (une seconde de silence), jouez, puis <b>comptez une seconde</b> avant de toucher à nouveau.</li>
+    <li><b>Refaites autant que vous voulez.</b> La prise marquée « gardée » est celle qu'Arthur montera d'abord ; les autres partent aussi, comme variantes. N'hésitez pas à proposer une deuxième intention.</li>
+    <li><b>Envoyez à la fin de chaque séance</b> (bouton « Envoyer »). Les prises restent dans ce navigateur, et Safari peut effacer les données d'un site après quelques jours sans visite.</li>
+  </ol>
+  <h2>Test du micro</h2>
+  <p>Parlez comme pour la scène la plus forte : la barre doit monter aux deux tiers, en vert ou orange, jamais au rouge.</p>
+  <div class="ligne-btn"><button class="plein" data-act="test">Activer le micro</button></div>
+  <div class="meter"><i></i></div>
+  <div id="micinfo" class="petit mute" style="margin-top:8px"></div>
+  <div class="ligne-btn" style="margin-top:24px"><button class="plein" data-act="commencer">Commencer</button></div>`;
+  infoMicro();
+}
+function infoMicro(){
+  const el = $('#micinfo'); if (!el) return;
+  el.innerHTML = !stream ? '' : `Micro utilisé : ${esc(micNom || 'micro par défaut')}` + (casque() ? `<div class="alerte ko">On dirait un micro d'écouteurs ou de casque. Débranchez-les pour enregistrer avec le micro du téléphone, puis rechargez la page.</div>` : '');
+}
+
+function pupitre(){
+  const x = LISTE[cur], e = x.e, n = LISTE.filter(fait).length, pr = prisesDe(x.f);
+  const rolesV = V.roles.filter(k => D.roles[k]);
+  const avant = e.prev ? `<p class="ctx">Avant · <b>${esc(e.prev.role)}</b> : ${txt(e.prev.text || '(son seul)')}</p>` : `<p class="ctx">Début de la ${esc(D.parts[e.part-1].titre.toLowerCase())}</p>`;
+  const apres = e.next ? `<p class="ctx">Après · <b>${esc(e.next.role)}</b> : ${txt(e.next.text || '(son seul)')}</p>` : `<p class="ctx">Fin de la partie</p>`;
+  const role = e.role === 'MARINS + PRÊTRES' ? (x.f.includes('MARINS') ? 'MARINS' : 'PRÊTRES') : e.role;
+  app.innerHTML = `<div class="barre"><button data-go="accueil">Voix</button><span class="titre">${esc(V.label)}</span><button data-go="consignes">Consignes</button><button class="plein" data-go="envoi">Envoyer</button></div>
+  <div class="prog" title="${n} sur ${LISTE.length}"><i style="width:${n / LISTE.length * 100}%"></i></div>
+  <p class="petit mute">${n} prise${n > 1 ? 's' : ''} faite${n > 1 ? 's' : ''} sur ${LISTE.length} · réplique ${cur + 1} sur ${LISTE.length}</p>
+  <details><summary>Vos personnages</summary>${rolesV.map(k => `<p><b>${esc(k)}</b> · ${esc(D.roles[k].qui)}. ${esc(D.roles[k].jeu)}</p>`).join('')}</details>
+  <article class="carte">
+    ${avant}
+    <div class="num"><b>${esc(e.id)}</b><span class="tag">${esc(role)}</span><span class="petit mute">${esc(e.ptitre)}</span></div>
+    ${x.sub ? `<p class="sub">${esc(x.sub)}</p>` : ''}
+    <p class="ligne">${txt(x.say)}</p>
+    ${e.jeu ? `<p class="jeu">Jeu : ${esc(e.jeu)}</p>` : ''}
+    ${e.image ? `<p class="petit mute">À l'image : ${esc(e.image)}</p>` : ''}
+    ${/\[…\]/.test(x.say) ? `<p class="petit mute">« […] » marque une coupe dans le texte d'Hébert : on ne le lit pas, on enchaîne.</p>` : ''}
+    ${apres}
+    <div class="rec">
+      <button class="rond ${etat === 'attente' ? 'attente' : ''} ${etat === 'parle' ? 'parle' : ''}" data-act="rec" ${etat === 'calcul' ? 'disabled' : ''}>${etat === 'repos' ? 'Enregistrer' : etat === 'attente' ? 'Silence…' : etat === 'parle' ? 'Arrêter' : '…'}</button>
+      <div class="etat">${etat === 'attente' ? 'Une seconde de silence…' : etat === 'parle' ? 'À vous. Comptez une seconde à la fin, puis touchez.' : etat === 'calcul' ? 'Enregistrement de la prise…' : pr.length ? '' : 'Touchez pour enregistrer (barre d\'espace sur ordinateur)'}</div>
+      <div class="meter"><i></i></div>
+      ${stream && casque() ? `<div class="alerte ko">Micro d'écouteurs détecté (${esc(micNom)}) : débranchez-les et rechargez la page.</div>` : ''}
+      <div id="err"></div>
+    </div>
+    <ol class="prises">${pr.map(m => `<li class="${m.garde ? 'gardee' : ''}">
+      <button data-play="${m.uid}">${lecture === m.uid ? 'Stop' : 'Écouter'}</button>
+      <span class="info">Prise ${m.n} · ${m.dur.toFixed(1).replace('.', ',')} s${m.garde ? ' · <b>gardée</b>' : ''}${m.envoye ? ' · envoyée' : ''}<br>${m.q.map(([c, t]) => `<span class="badge b-${c}">${esc(t)}</span>`).join('')}</span>
+      ${m.garde ? '' : `<button data-garde="${m.uid}">Garder</button>`}
+      <button data-del="${m.uid}">${aSupprimer === m.uid ? 'Supprimer vraiment ?' : 'Supprimer'}</button></li>`).join('')}</ol>
+    <nav class="pas"><button data-pas="-1" ${cur === 0 ? 'disabled' : ''}>Précédente</button><button class="plein" data-pas="1" ${cur === LISTE.length - 1 ? 'disabled' : ''}>Suivante</button></nav>
+  </article>
+  <h2>Toutes vos répliques</h2>
+  <div class="liste">${LISTE.map((y, i) => `<button data-aller="${i}" class="${i === cur ? 'ici' : ''}"><span class="pt ${envoye(y) ? 'envoye' : fait(y) ? 'fait' : ''}"></span><b>${esc(y.e.id)}</b><span class="t">${esc(y.sub ? y.sub.split(' : ')[0] + ' · ' : '')}${esc(y.say)}</span></button>`).join('')}</div>
+  <p class="petit mute">Rond vide : à faire · vert : enregistrée · bleu-vert : envoyée.</p>`;
+  if (!verrou && 'wakeLock' in navigator) navigator.wakeLock.request('screen').then(w => { verrou = w; w.addEventListener('release', () => verrou = null); }).catch(() => {});
+}
+
+function nomsExport(f){
+  const p = prisesDe(f); if (!p.length) return [];
+  const g = p.find(m => m.garde) || p[p.length - 1], ordre = [g, ...p.filter(m => m !== g)];
+  return ordre.map((m, i) => ({m, nom: f + (i ? '_' + String.fromCharCode(97 + i) : '') + '.wav'}));
+}
+function ecranEnvoi(){
+  const parts = D.parts.map(p => { const l = LISTE.filter(x => x.e.part === p.n); return {p, l, faits: l.filter(fait), manque: l.filter(x => !fait(x))}; });
+  app.innerHTML = `<div class="barre"><button data-go="pupitre">Retour aux répliques</button><span class="titre">${esc(V.label)}</span></div>
+  <h1>Envoyer vos prises</h1>
+  ${parts.map(({p, l, faits, manque}) => `<h2>${esc(p.titre)}</h2><p>${faits.length} sur ${l.length} enregistrée${faits.length > 1 ? 's' : ''}.${manque.length ? ` <span class="mute">Il manque : ${manque.map(x => esc(x.f)).join(', ')}.</span>` : ' Tout est là.'}</p>`).join('')}
+  <h2>Préparer le fichier</h2>
+  <label class="case"><input type="checkbox" id="nouv" ${LS.get('nouv') === '1' ? 'checked' : ''}> Seulement les prises pas encore envoyées</label>
+  <div class="ligne-btn">${D.parts.map(p => `<button data-zip="${p.n}">Partie ${p.n}</button>`).join('')}<button class="plein" data-zip="0">Tout</button></div>
+  <div id="zipzone">${envoi ? envoi.html : ''}</div>
+  <p class="petit mute">Envoyez le fichier à Arthur par WhatsApp, AirDrop ou WeTransfer : le mail refuse souvent les fichiers de plus de 20 Mo. Chaque prise est un fichier WAV (48 kHz, mono) nommé d'après le numéro de la réplique, par exemple ${esc(LISTE[0]?.f || '')}.wav ; les prises supplémentaires finissent par _b, _c…</p>`;
+}
+async function preparer(partie){
+  const seulNouv = $('#nouv')?.checked; LS.set('nouv', seulNouv ? '1' : '0');
+  const z = $('#zipzone'); z.innerHTML = '<p>Préparation…</p>';
+  const fichiers = [], journal = [], dossier = `Carnet-Marthe_ep${D.episode}_${V.k}`, pris = [];
+  for (const x of LISTE.filter(x => !partie || x.e.part === partie)){
+    for (const {m, nom} of nomsExport(x.f)){
+      if (seulNouv && m.envoye) continue;
+      fichiers.push({nom: dossier + '/' + nom, data: wav(await pcmDe(m.uid))}); pris.push(m);
+      journal.push(`${nom}\tprise ${m.n}${m.garde ? ' (gardée)' : ''}\t${m.dur.toFixed(2)} s\tcrête ${m.pic}\t${new Date(m.t).toLocaleString('fr-FR')}\t${m.q.map(q => q[1]).join(' · ')}`);
+    }
+  }
+  if (!fichiers.length){ envoi = {html: '<p>Rien à envoyer pour cette sélection.</p>'}; z.innerHTML = envoi.html; return; }
+  fichiers.push({nom: dossier + '/prises.txt', data: new TextEncoder().encode(`${V.label} · ${new Date().toLocaleString('fr-FR')}\n\n` + journal.join('\n') + '\n')});
+  const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}_${String(d.getHours()).padStart(2, '0')}h${String(d.getMinutes()).padStart(2, '0')}`;
+  const nom = `${dossier}_${partie ? 'partie' + partie : 'tout'}_${stamp}.zip`, blob = zip(fichiers);
+  if (envoi?.url) URL.revokeObjectURL(envoi.url);
+  const url = URL.createObjectURL(blob), fichier = new File([blob], nom, {type: 'application/zip'});
+  const peutPartager = !!(navigator.canShare && navigator.canShare({files: [fichier]}));
+  envoi = {url, fichier, pris, html: `<div class="carte"><p><b>${esc(nom)}</b><br>${fichiers.length - 1} prise${fichiers.length > 2 ? 's' : ''} · ${(blob.size / 1048576).toFixed(1).replace('.', ',')} Mo</p>
+    <div class="ligne-btn">${peutPartager ? '<button class="plein" data-act="partager">Partager…</button>' : ''}<a class="btn ${peutPartager ? '' : 'plein'}" href="${url}" download="${esc(nom)}" data-act="telecharge">Télécharger</a></div>
+    <label class="case"><input type="checkbox" data-act="marquer"> C'est envoyé à Arthur : marquer ces prises comme envoyées</label></div>`};
+  z.innerHTML = envoi.html;
+}
+
+// ---------- enregistrement ----------
+async function basculer(){
+  if (etat === 'calcul') return;
+  if (etat === 'repos'){
+    try { await micro(); } catch(err){ $('#err').innerHTML = `<div class="alerte ko">Le micro n'est pas accessible (${esc(err.name || err.message)}). Autorisez-le dans les réglages du navigateur, puis rechargez la page.</div>`; return; }
+    lecteur.pause(); lecture = null;
+    rec = {morceaux: [], sr: ac.sampleRate, debut: performance.now()}; etat = 'attente'; pupitre();
+    rec.minuteur = setTimeout(() => { if (rec && etat === 'attente'){ etat = 'parle'; pupitre(); } }, 1250);
+    return;
+  }
+  const r = rec; clearTimeout(r.minuteur); etat = 'calcul'; pupitre();
+  await new Promise(ok => setTimeout(ok, 120)); rec = null;
+  const total = r.morceaux.reduce((a, c) => a + c.length, 0), y = new Float32Array(total); let o = 0;
+  for (const c of r.morceaux){ y.set(c, o); o += c.length; }
+  const coupe = Math.round(0.25 * r.sr), z = await reechantillonner(y.subarray(Math.min(coupe, y.length), Math.max(coupe, y.length - Math.round(0.37 * r.sr))), r.sr);
+  const x = LISTE[cur], deja = prisesDe(x.f), a = analyser(z);
+  deja.forEach(m => m.garde = false);
+  const m = {f: x.f, v: V.k, n: deja.length ? Math.max(...deja.map(m => m.n)) + 1 : 1, t: Date.now(), dur: z.length / SR, garde: true, envoye: false, ...a};
+  try { await ajouterPrise(m, versI16(z)); await majMeta(deja); } catch(err){ etat = 'repos'; pupitre(); $('#err').innerHTML = `<div class="alerte ko">La prise n'a pas pu être rangée (${esc(err.message || err.name)}). Le téléphone manque peut-être de place.</div>`; return; }
+  etat = 'repos'; pupitre();
+}
+
+async function ecouter(uid){
+  if (lecture === uid){ lecteur.pause(); lecture = null; return pupitre(); }
+  if (lecteur.src) URL.revokeObjectURL(lecteur.src);
+  lecteur.src = URL.createObjectURL(new Blob([wav(await pcmDe(uid))], {type: 'audio/wav'}));
+  lecture = uid; pupitre();
+  try { await lecteur.play(); } catch(e){ lecture = null; pupitre(); }
+}
+lecteur.addEventListener('ended', () => { lecture = null; if (vue === 'pupitre') pupitre(); });
+
+// ---------- événements ----------
+app.addEventListener('click', async ev => {
+  const b = ev.target.closest('button,a,input'); if (!b) return;
+  const d = b.dataset;
+  if (d.voix) return choisir(d.voix);
+  if (d.go){ if (etat !== 'repos') return; vue = d.go; if (d.go === 'accueil'){ V = null; couperMicro(); history.replaceState(null, '', location.pathname); } if (d.go !== 'envoi') envoi = null; rendre(); window.scrollTo(0, 0); return; }
+  if (d.act === 'test'){ try { await micro(); b.textContent = 'Micro actif'; } catch(err){ b.textContent = 'Micro refusé : autorisez-le puis rechargez'; } return infoMicro(); }
+  if (d.act === 'commencer'){ LS.set('consignes-lues-' + V.k, '1'); vue = 'pupitre'; return rendre(); }
+  if (d.act === 'rec') return basculer();
+  if (d.pas){ if (etat !== 'repos') return; cur = Math.max(0, Math.min(LISTE.length - 1, cur + +d.pas)); aSupprimer = null; pupitre(); return document.querySelector('.carte').scrollIntoView({block: 'start'}); }
+  if (d.aller){ if (etat !== 'repos') return; cur = +d.aller; aSupprimer = null; pupitre(); return document.querySelector('.carte').scrollIntoView({block: 'start'}); }
+  if (d.play) return ecouter(+d.play);
+  if (d.garde){ const p = prisesDe(LISTE[cur].f); p.forEach(m => m.garde = m.uid === +d.garde); await majMeta(p); return pupitre(); }
+  if (d.del){ const u = +d.del; if (aSupprimer !== u){ aSupprimer = u; return pupitre(); }
+    const p = prisesDe(LISTE[cur].f), etait = p.find(m => m.uid === u)?.garde; await supprimer(u); aSupprimer = null;
+    if (etait){ const r = prisesDe(LISTE[cur].f); if (r.length){ r[r.length - 1].garde = true; await majMeta(r); } }
+    return pupitre(); }
+  if (d.zip !== undefined) return preparer(+d.zip);
+  if (d.act === 'partager'){ try { await navigator.share({files: [envoi.fichier], title: envoi.fichier.name}); } catch(e){} return; }
+  if (d.act === 'marquer' && b.checked){ envoi.pris.forEach(m => m.envoye = true); await majMeta(envoi.pris); b.disabled = true; return; }
+});
+document.addEventListener('keydown', ev => {
+  if (vue !== 'pupitre' || ev.target.closest('input,textarea')) return;
+  if (ev.code === 'Space'){ ev.preventDefault(); basculer(); }
+  else if (etat === 'repos' && (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft')){ cur = Math.max(0, Math.min(LISTE.length - 1, cur + (ev.key === 'ArrowRight' ? 1 : -1))); pupitre(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) couperMicro(); });
+window.addEventListener('hashchange', () => { const k = location.hash.slice(1).toUpperCase(); if (voixDe(k) && (!V || V.k !== k)) choisir(k); });
+
+(async () => {
+  await ouvrir(); try { await chargerMeta(); } catch(e){}
+  try { navigator.storage?.persist?.(); } catch(e){}
+  const k = location.hash.slice(1).toUpperCase();
+  if (voixDe(k)) choisir(k); else accueil();
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia)
+    app.insertAdjacentHTML('afterbegin', '<div class="alerte ko">Ce navigateur ne donne pas accès au micro ici (la page doit être ouverte en https). Prévenez Arthur.</div>');
+  if (!db) app.insertAdjacentHTML('afterbegin', '<div class="alerte">Ce navigateur ne garde pas les prises en mémoire (navigation privée ?) : envoyez-les avant de fermer la page.</div>');
+})();
+}
+</script>
+</body>
+</html>
